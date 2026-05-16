@@ -1,8 +1,18 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from app.routes import users, posts, auth
+from app.db.mongo import close_mongo_connection
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    yield
+    close_mongo_connection()
+
+
+app = FastAPI(lifespan=lifespan)
 
 # Registrar rotas
 app.include_router(users.router)
