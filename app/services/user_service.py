@@ -1,4 +1,6 @@
+from hashlib import sha256
 from uuid import UUID
+
 from sqlalchemy.exc import IntegrityError
 
 from app.database.postgres import SessionLocal
@@ -6,6 +8,9 @@ from app.models.user_model import User
 
 
 class UserService:
+    def _hash_password(self, password: str) -> str:
+        return sha256(password.encode("utf-8")).hexdigest()
+
     def _to_response(self, user: User):
         return {
             "id": user.id,
@@ -41,8 +46,8 @@ class UserService:
             user = User(
                 nome=data.nome,
                 username=data.username,
-                email=data.email,
-                senha_hash=data.senha,
+                email=str(data.email),
+                senha_hash=self._hash_password(data.senha),
                 bio=data.bio,
                 foto_perfil=data.fotoPerfil
             )

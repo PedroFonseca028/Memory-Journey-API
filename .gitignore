@@ -219,4 +219,5 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-Neo4j.txt
+*.txt
+!requirements.txt
