@@ -3,7 +3,7 @@ from typing import List
 from uuid import UUID
 
 from app.services.user_service import UserService
-from app.services.follow_service import FollowService
+from app.services.follow_Service import FollowService
 from app.schemas.user_schema import UserResponse, UserUpdate
 from app.core.auth import get_current_user
 
@@ -12,6 +12,10 @@ router = APIRouter(prefix="/users", tags=["Users"])
 user_service = UserService()
 follow_service = FollowService()
 
+# GET perfis de usuário
+@router.get("/", response_model=list[UserResponse])
+def listar_usuarios():
+    return user_service.list_users()
 
 # GET perfil do usuário
 @router.get("/{user_id}", response_model=UserResponse)

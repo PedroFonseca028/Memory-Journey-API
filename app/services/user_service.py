@@ -5,6 +5,15 @@ from app.models.user_model import User
 
 class UserService:
 
+    def list_users(self) -> list[User]:
+        db = SessionLocal()
+            
+        try:
+            return db.query(User).order_by(User.criado_em.desc()).all()
+        
+        finally:
+            db.close()
+
     def get_user(self, user_id: UUID):
         db = SessionLocal()
 
