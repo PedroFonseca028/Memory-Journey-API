@@ -16,6 +16,7 @@ class User(Base):
     )
 
     nome = Column(
+        "name",
         String(100),
         nullable=False
     )
@@ -33,6 +34,7 @@ class User(Base):
     )
 
     senha_hash = Column(
+        "password_hash",
         Text,
         nullable=False
     )
@@ -43,6 +45,7 @@ class User(Base):
     )
 
     foto_perfil = Column(
+        "avatar_url",
         Text,
         nullable=True
     )

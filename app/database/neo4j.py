@@ -10,4 +10,4 @@ neo4j_driver = GraphDatabase.driver(
 
 
 def get_neo4j_session():
-    return neo4j_driver.session(database=settings.NEO4J_DATABASE)
+    return neo4j_driver.session(database=settings.NEO4J_DATABASE or "neo4j")

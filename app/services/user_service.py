@@ -1,16 +1,62 @@
 from uuid import UUID
+from sqlalchemy.exc import IntegrityError
+
 from app.database.postgres import SessionLocal
 from app.models.user_model import User
 
 
 class UserService:
+    def _to_response(self, user: User):
+        return {
+            "id": user.id,
+            "nome": user.nome,
+            "username": user.username,
+            "email": user.email,
+            "bio": user.bio,
+            "fotoPerfil": user.foto_perfil,
+            "criadoEm": user.criado_em
+        }
 
-    def list_users(self) -> list[User]:
+    def list_users(self, skip: int = 0, limit: int = 20):
         db = SessionLocal()
-            
+
         try:
-            return db.query(User).order_by(User.criado_em.desc()).all()
-        
+            users = (
+                db.query(User)
+                .order_by(User.criado_em.desc())
+                .offset(skip)
+                .limit(limit)
+                .all()
+            )
+
+            return [self._to_response(user) for user in users]
+
+        finally:
+            db.close()
+
+    def create_user(self, data):
+        db = SessionLocal()
+
+        try:
+            user = User(
+                nome=data.nome,
+                username=data.username,
+                email=data.email,
+                senha_hash=data.senha,
+                bio=data.bio,
+                foto_perfil=data.fotoPerfil
+            )
+
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+
+            return self._to_response(user)
+
+        except IntegrityError:
+            db.rollback()
+            return None
+
         finally:
             db.close()
 
@@ -23,15 +69,7 @@ class UserService:
             if not user:
                 return None
 
-            return {
-                "id": user.id,
-                "nome": user.nome,
-                "username": user.username,
-                "email": user.email,
-                "bio": user.bio,
-                "fotoPerfil": user.foto_perfil,
-                "criadoEm": user.criado_em
-            }
+            return self._to_response(user)
 
         finally:
             db.close()
@@ -60,15 +98,28 @@ class UserService:
             db.commit()
             db.refresh(user)
 
-            return {
-                "id": user.id,
-                "nome": user.nome,
-                "username": user.username,
-                "email": user.email,
-                "bio": user.bio,
-                "fotoPerfil": user.foto_perfil,
-                "criadoEm": user.criado_em
-            }
+            return self._to_response(user)
+
+        except IntegrityError:
+            db.rollback()
+            return None
+
+        finally:
+            db.close()
+
+    def delete_user(self, user_id: UUID):
+        db = SessionLocal()
+
+        try:
+            user = db.query(User).filter(User.id == user_id).first()
+
+            if not user:
+                return False
+
+            db.delete(user)
+            db.commit()
+
+            return True
 
         finally:
             db.close()
@@ -77,20 +128,10 @@ class UserService:
         db = SessionLocal()
 
         try:
-            users = db.query(User).filter(User.id.in_(ids)).all()
+            user_ids = [UUID(str(user_id)) for user_id in ids]
+            users = db.query(User).filter(User.id.in_(user_ids)).all()
 
-            return [
-                {
-                    "id": user.id,
-                    "nome": user.nome,
-                    "username": user.username,
-                    "email": user.email,
-                    "bio": user.bio,
-                    "fotoPerfil": user.foto_perfil,
-                    "criadoEm": user.criado_em
-                }
-                for user in users
-            ]
+            return [self._to_response(user) for user in users]
 
         finally:
             db.close()

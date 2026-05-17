@@ -1,2 +1,4 @@
-INSERT INTO users (name, email, password, avatar_url)
-VALUES ('Pedro', 'pedro@email.com', 'senha_hash_aqui', NULL);
+INSERT INTO users (name, username, email, password_hash, bio, avatar_url)
+VALUES
+    ('Pedro', 'pedro', 'pedro@email.com', 'senha_hash_aqui', 'Usuario de teste', NULL),
+    ('Maria', 'maria', 'maria@email.com', 'senha_hash_aqui', 'Outro usuario de teste', NULL);
