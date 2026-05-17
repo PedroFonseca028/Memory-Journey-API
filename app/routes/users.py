@@ -104,6 +104,14 @@ async def deletar_usuario(
     if str(current_user["id"]) != str(user_id):
         raise HTTPException(status_code=403, detail="Sem permissao")
 
+    if not user_service.get_user(user_id):
+        raise HTTPException(status_code=404, detail="Usuario nao encontrado")
+
+    try:
+        follow_service.delete_user(user_id)
+    except (Neo4jError, ServiceUnavailable) as exc:
+        raise neo4j_unavailable_error() from exc
+
     deleted = user_service.delete_user(user_id)
 
     if not deleted:

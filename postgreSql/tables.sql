@@ -8,10 +8,3 @@ CREATE TABLE IF NOT EXISTS users (
     avatar_url TEXT,
     criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-
-CREATE TABLE IF NOT EXISTS sessions (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES users(id),
-    refresh_token TEXT,
-    expira_em TIMESTAMP
-);
