@@ -12,4 +12,3 @@ def login():
 @router.post("/register")
 def register():
     return {"message": "User registered successfully"}
-

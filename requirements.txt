@@ -3,4 +3,7 @@ uvicorn
 sqlalchemy
 psycopg2-binary
 pymongo
+motor
+pydantic-settings
+neo4j
 email-validator

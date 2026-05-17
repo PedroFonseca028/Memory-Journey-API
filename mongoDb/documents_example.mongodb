@@ -1,25 +1,28 @@
 db.posts.createIndex({ userId: 1, data: -1 })
 db.posts.createIndex({ "localizacao.nome": 1 })
 
-{
-  "_id": "uuid",
-  "userId": "uuid",
-  "username": "joao",
-  "descricao": "Viagem incrível",
-  "localizacao": {
-    "nome": "Paris",
-    "pais": "França"
-  },
-  "imagens": ["url1", "url2"],
-  "data": "2026-05-10T12:00:00Z",
-  "likesCount": 0,
-  "comentarios": [
+/* Exemplo de documento para a coleção "posts" */
+/*
     {
-      "_id": "uuid",
-      "userId": "uuid",
-      "username": "maria",
-      "texto": "Top!",
-      "data": "2026-05-10T13:00:00Z"
+    "_id": "uuid",
+    "userId": "uuid",
+    "username": "joao",
+    "descricao": "Viagem incrível",
+    "localizacao": {
+        "nome": "Paris",
+        "pais": "França"
+    },
+    "imagens": ["url1", "url2"],
+    "data": "2026-05-10T12:00:00Z",
+    "likesCount": 0,
+    "comentarios": [
+        {
+        "_id": "uuid",
+        "userId": "uuid",
+        "username": "maria",
+        "texto": "Top!",
+        "data": "2026-05-10T13:00:00Z"
+        }
+    ]
     }
-  ]
-}
+*/

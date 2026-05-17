@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.routes import users, posts, auth
-from app.db.mongo import close_mongo_connection
+from app.database.mongo import close_mongo_connection
 
 
 @asynccontextmanager
