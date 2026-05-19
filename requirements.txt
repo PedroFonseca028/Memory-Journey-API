@@ -7,3 +7,5 @@ motor
 pydantic-settings
 neo4j
 email-validator
+passlib[bcrypt]
+bcrypt==4.0.1

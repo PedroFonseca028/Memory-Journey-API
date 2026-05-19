@@ -38,6 +38,13 @@ def get_follow_counts(user_id: UUID):
         }
 
 
+def add_follow_counts(users: List[dict]):
+    for user in users:
+        user.update(get_follow_counts(user["id"]))
+
+    return users
+
+
 @router.post("/", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def criar_usuario(data: UserCreate):
     user = user_service.create_user(data)
@@ -58,10 +65,7 @@ def listar_usuarios(
 ):
     users = user_service.list_users(skip=skip, limit=limit)
 
-    for user in users:
-        user.update(get_follow_counts(user["id"]))
-
-    return users
+    return add_follow_counts(users)
 
 
 @router.get("/{user_id}", response_model=UserResponse)
@@ -103,6 +107,14 @@ async def deletar_usuario(
 ):
     if str(current_user["id"]) != str(user_id):
         raise HTTPException(status_code=403, detail="Sem permissao")
+
+    if not user_service.get_user(user_id):
+        raise HTTPException(status_code=404, detail="Usuario nao encontrado")
+
+    try:
+        follow_service.delete_user(user_id)
+    except (Neo4jError, ServiceUnavailable) as exc:
+        raise neo4j_unavailable_error() from exc
 
     deleted = user_service.delete_user(user_id)
 
@@ -157,7 +169,9 @@ async def listar_seguidores(user_id: UUID):
     except (Neo4jError, ServiceUnavailable) as exc:
         raise neo4j_unavailable_error() from exc
 
-    return user_service.get_users_by_ids(followers_ids)
+    users = user_service.get_users_by_ids(followers_ids)
+
+    return add_follow_counts(users)
 
 
 @router.get("/{user_id}/following", response_model=List[UserResponse])
@@ -170,4 +184,6 @@ async def listar_seguindo(user_id: UUID):
     except (Neo4jError, ServiceUnavailable) as exc:
         raise neo4j_unavailable_error() from exc
 
-    return user_service.get_users_by_ids(following_ids)
+    users = user_service.get_users_by_ids(following_ids)
+
+    return add_follow_counts(users)

@@ -1,15 +1,25 @@
-from hashlib import sha256
 from uuid import UUID
 
+from passlib.context import CryptContext
+from passlib.exc import UnknownHashError
 from sqlalchemy.exc import IntegrityError
 
 from app.database.postgres import SessionLocal
 from app.models.user_model import User
 
 
+password_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+
 class UserService:
     def _hash_password(self, password: str) -> str:
-        return sha256(password.encode("utf-8")).hexdigest()
+        return password_context.hash(password)
+
+    def _verify_password(self, plain_password: str, hashed_password: str) -> bool:
+        try:
+            return password_context.verify(plain_password, hashed_password)
+        except UnknownHashError:
+            return False
 
     def _to_response(self, user: User):
         return {
@@ -61,6 +71,37 @@ class UserService:
         except IntegrityError:
             db.rollback()
             return None
+
+        finally:
+            db.close()
+
+    def get_user_by_email(self, email: str):
+        db = SessionLocal()
+
+        try:
+            user = db.query(User).filter(User.email == email).first()
+
+            if not user:
+                return None
+
+            return user
+
+        finally:
+            db.close()
+
+    def authenticate_user(self, email: str, senha: str):
+        db = SessionLocal()
+
+        try:
+            user = db.query(User).filter(User.email == email).first()
+
+            if not user:
+                return None
+
+            if not self._verify_password(senha, user.senha_hash):
+                return None
+
+            return self._to_response(user)
 
         finally:
             db.close()
